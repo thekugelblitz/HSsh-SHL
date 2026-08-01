@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"sync"
 
 	hsshlog "github.com/hostingspell/hssh/internal/log"
@@ -146,6 +147,24 @@ func (s *Server) dispatch(ctx context.Context, req *ipc.Request) *ipc.Response {
 			Success: true,
 			Data:    j,
 		}
+
+	case ipc.MsgGetJobLogs:
+		if req.ID == "" {
+			return ipc.NewErrorResponse("job ID is required")
+		}
+		logPath := filepath.Join(s.daemon.cfg.Paths.JobLogsDir, req.ID+".log")
+		data, err := os.ReadFile(logPath)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return ipc.NewOKResponse("Waiting for logs...")
+			}
+			return ipc.NewErrorResponse(err.Error())
+		}
+		// Return last ~10KB if too large
+		if len(data) > 10240 {
+			data = data[len(data)-10240:]
+		}
+		return ipc.NewOKResponse(string(data))
 
 	case ipc.MsgListPlugins:
 		plugins := s.daemon.registry.List()

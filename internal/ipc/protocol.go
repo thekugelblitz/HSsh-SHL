@@ -22,6 +22,7 @@ const (
 	MsgRestartJob   MessageType = "restart_job"
 	MsgListJobs     MessageType = "list_jobs"
 	MsgGetJob       MessageType = "get_job"
+	MsgGetJobLogs   MessageType = "get_job_logs"
 	MsgListPlugins  MessageType = "list_plugins"
 	MsgGetPlugin    MessageType = "get_plugin"
 	MsgGetLogs      MessageType = "get_logs"

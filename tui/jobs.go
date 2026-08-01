@@ -3,10 +3,19 @@ package tui
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 )
+
+type jobsTickMsg time.Time
+
+func (m *JobsModel) tick() tea.Cmd {
+	return tea.Tick(time.Second, func(t time.Time) tea.Msg {
+		return jobsTickMsg(t)
+	})
+}
 
 type JobsModel struct {
 	app    *AppModel
@@ -40,7 +49,7 @@ func (m *JobsModel) Load() tea.Cmd {
 	}
 }
 
-func (m *JobsModel) Init() tea.Cmd { return nil }
+func (m *JobsModel) Init() tea.Cmd { return m.tick() }
 
 func (m *JobsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
@@ -49,6 +58,8 @@ func (m *JobsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.err = nil
 	case errMsg:
 		m.err = msg.err
+	case jobsTickMsg:
+		return m, tea.Batch(m.Load(), m.tick())
 	case tea.KeyMsg:
 		if msg.String() == "r" {
 			return m, m.Load()

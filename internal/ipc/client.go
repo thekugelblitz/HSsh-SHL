@@ -97,6 +97,11 @@ func (c *Client) GetJob(jobID string) (*Response, error) {
 	return c.Send(&Request{Type: MsgGetJob, ID: jobID})
 }
 
+// GetJobLogs gets the logs for a specific job.
+func (c *Client) GetJobLogs(jobID string) (*Response, error) {
+	return c.Send(&Request{Type: MsgGetJobLogs, ID: jobID})
+}
+
 // ListPlugins lists all available plugins.
 func (c *Client) ListPlugins() (*Response, error) {
 	return c.Send(&Request{Type: MsgListPlugins})

@@ -39,20 +39,32 @@ func (m *SidebarModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
 		switch msg.String() {
-		case "up", "k":
+		case "left", "h":
 			if m.selected > 0 {
 				m.selected--
 				return m, func() tea.Msg {
 					return switchViewMsg{view: m.items[m.selected].view}
 				}
 			}
-		case "down", "j":
+		case "right", "l":
 			if m.selected < len(m.items)-1 {
 				m.selected++
 				return m, func() tea.Msg {
 					return switchViewMsg{view: m.items[m.selected].view}
 				}
 			}
+		case "1":
+			m.selected = 0
+			return m, func() tea.Msg { return switchViewMsg{view: m.items[0].view} }
+		case "2":
+			m.selected = 1
+			return m, func() tea.Msg { return switchViewMsg{view: m.items[1].view} }
+		case "3":
+			m.selected = 2
+			return m, func() tea.Msg { return switchViewMsg{view: m.items[2].view} }
+		case "4":
+			m.selected = 3
+			return m, func() tea.Msg { return switchViewMsg{view: m.items[3].view} }
 		}
 	}
 	return m, nil
@@ -75,7 +87,7 @@ func (m *SidebarModel) View() tea.View {
 		s += lipgloss.NewStyle().Height(padding).Render("")
 	}
 	s += "\n\n"
-	s += m.app.styles.Subtitle.Render("  ↑/↓: Navigate\n  q:   Quit")
+	s += m.app.styles.Subtitle.Render("  ←/→: Switch Tabs\n  1-4: Quick Select\n  q:   Quit")
 
 	return tea.NewView(s)
 }

@@ -106,6 +106,14 @@ func (m *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case ViewLogs:
 			cmds = append(cmds, m.logs.Load())
 		}
+	
+	case viewJobLogsMsg:
+		m.activeView = ViewLogs
+		cmds = append(cmds, m.logs.SetJob(msg.jobID))
+		// Optional: also update sidebar visually to point to Logs if desired.
+		// For now, setting activeView is enough to switch the main pane.
+		// Let's actually update sidebar selection for consistency:
+		m.sidebar.selected = 3
 	}
 
 	// Update sidebar
@@ -170,4 +178,8 @@ func (m *AppModel) View() tea.View {
 
 type switchViewMsg struct {
 	view View
+}
+
+type viewJobLogsMsg struct {
+	jobID string
 }

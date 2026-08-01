@@ -193,6 +193,17 @@ func (m *PluginsModel) submitJob() tea.Cmd {
 		if !resp.Success {
 			return errMsg{fmt.Errorf(resp.Error)}
 		}
+		
+		var jobID string
+		if data, ok := resp.Data.(map[string]interface{}); ok {
+			if id, ok := data["job_id"].(string); ok {
+				jobID = id
+			}
+		}
+		
+		if jobID != "" {
+			return viewJobLogsMsg{jobID}
+		}
 		return switchViewMsg{ViewJobs}
 	}
 }
