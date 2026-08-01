@@ -1,0 +1,25 @@
+[Unit]
+Description=HostingSpell SH Daemon (hsshd)
+After=network.target local-fs.target
+Documentation=https://github.com/hostingspell/hssh
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/local/bin/hsshd --config /etc/hssh/hssh.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillMode=process
+LimitNOFILE=100000
+
+# Hardening (optional, but recommended)
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

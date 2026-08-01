@@ -1,0 +1,13 @@
+id: lcs
+name: lcs
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/lcs.sh
+category: performance
+script: lcs.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

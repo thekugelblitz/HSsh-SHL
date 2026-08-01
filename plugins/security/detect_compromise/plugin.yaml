@@ -1,0 +1,13 @@
+id: detect_compromise
+name: detect_compromise
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/detect_compromise.sh
+category: security
+script: detect_compromise.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

@@ -1,0 +1,13 @@
+id: wpcrondis
+name: wpcrondis
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/wpcrondis.sh
+category: wordpress
+script: wpcrondis.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

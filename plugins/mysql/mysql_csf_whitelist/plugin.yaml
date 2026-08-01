@@ -1,0 +1,13 @@
+id: mysql_csf_whitelist
+name: mysql_csf_whitelist
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/mysql_csf_whitelist.sh
+category: mysql
+script: mysql_csf_whitelist.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

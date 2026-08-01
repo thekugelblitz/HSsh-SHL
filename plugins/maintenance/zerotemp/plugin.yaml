@@ -1,0 +1,13 @@
+id: zerotemp
+name: zerotemp
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/zerotemp.sh
+category: maintenance
+script: zerotemp.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

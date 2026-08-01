@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "skills": {
+    "dxyz-cpanel": {
+      "source": "skills.volces.com",
+      "sourceType": "well-known",
+      "computedHash": "d6e7e61c509390defece2cf9a9f895dbd80fdeb418e5f8be645c4a2ec638a27b"
+    },
+    "grill-me": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "computedHash": "7edd436132b43ea2973710f0c28a9879c9b0910651eb89a991a7e98cb6dbbacb"
+    },
+    "opentui": {
+      "source": "msmps/opentui-skill",
+      "sourceType": "github",
+      "skillPath": "skill/opentui/SKILL.md",
+      "computedHash": "3c7ca74c840e36cfaa6e2fdad9488fad8f4b575f2d5d4696f8f19a81a4e6bbec"
+    },
+    "shell": {
+      "source": "pproenca/dot-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.experimental/shell/SKILL.md",
+      "computedHash": "54fa52bf4daaa9cafc557b0b4f4921c78543d56c06296386fafad5b8da6bd2a8"
+    }
+  }
+}

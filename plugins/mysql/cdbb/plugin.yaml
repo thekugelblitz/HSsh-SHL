@@ -1,0 +1,13 @@
+id: cdbb
+name: cdbb
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/cdbb.sh
+category: mysql
+script: cdbb.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

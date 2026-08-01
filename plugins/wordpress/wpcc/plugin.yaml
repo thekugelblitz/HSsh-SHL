@@ -1,0 +1,13 @@
+id: wpcc
+name: wpcc
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/wpcc.sh
+category: wordpress
+script: wpcc.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

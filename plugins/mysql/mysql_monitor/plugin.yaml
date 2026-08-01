@@ -1,0 +1,13 @@
+id: mysql_monitor
+name: mysql_monitor
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/mysql_monitor.sh
+category: mysql
+script: mysql_monitor.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

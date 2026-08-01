@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# hload - Show top IPs connected to LiteSpeed HTTP/HTTPS ports using lsof
+
+echo "Fetching top IPs connected to LiteSpeed (ports 80/443)..."
+echo "----------------------------------------------------------"
+
+# Requires lsof - install if missing
+if ! command -v lsof &>/dev/null; then
+    echo "Error: 'lsof' not found. Please install with: yum install lsof -y"
+    exit 1
+fi
+
+# Show top 20 IPs with active connections to HTTP(S)
+lsof -iTCP -sTCP:ESTABLISHED -nP | grep -E ':80|:443' | awk '{print $9}' | \
+awk -F'->' '{print $2}' | awk -F':' '{print $1}' | sort | uniq -c | sort -nr | head -20 | \
+awk '{printf "Connections: %-3s | IP: %s\n", $1, $2}'
+
+echo "----------------------------------------------------------"
+echo "Note: Based on live socket connections, not web requests."
+

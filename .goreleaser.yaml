@@ -1,0 +1,52 @@
+version: 2
+project_name: hssh
+
+builds:
+  - id: hssh-cli
+    main: ./cmd/hssh
+    binary: hssh
+    env:
+      - CGO_ENABLED=1
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/hostingspell/hssh/internal/config.Version={{.Version}}
+
+  - id: hsshd-daemon
+    main: ./cmd/hsshd
+    binary: hsshd
+    env:
+      - CGO_ENABLED=1
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X github.com/hostingspell/hssh/internal/config.Version={{.Version}}
+
+archives:
+  - format: tar.gz
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    files:
+      - scripts/hsshd.service
+      - scripts/install.sh
+      - config/hssh.yaml
+      - plugins/**/*
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'

@@ -1,0 +1,13 @@
+id: hload
+name: hload
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/hload
+category: performance
+script: hload
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

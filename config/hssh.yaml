@@ -1,0 +1,114 @@
+# HostingSpell SH (hssh) — Default Configuration
+# This file is loaded from /etc/hssh/hssh.yaml on the target server.
+# Override per-field with environment variables prefixed HSSH_.
+
+# Daemon settings
+daemon:
+  # Path to Unix domain socket for CLI ↔ daemon IPC
+  socket_path: /var/run/hssh/hssh.sock
+  # PID file location
+  pid_file: /var/run/hssh/hsshd.pid
+  # Maximum concurrent jobs (0 = unlimited)
+  max_concurrent_jobs: 100
+  # Default job timeout in seconds (0 = no timeout)
+  default_job_timeout: 3600
+  # Graceful shutdown timeout in seconds
+  shutdown_timeout: 30
+
+# Paths
+paths:
+  # Base data directory
+  data_dir: /var/lib/hssh
+  # Plugin directories (scanned in order, first match wins)
+  plugin_dirs:
+    - /usr/lib/hssh/plugins
+    - /etc/hssh/plugins
+    - ~/.hssh/plugins
+  # Log directory
+  log_dir: /var/log/hssh
+  # SQLite database file
+  database: /var/lib/hssh/hssh.db
+  # Directory for per-job log files
+  job_logs_dir: /var/log/hssh/jobs
+
+# Logging
+logging:
+  # Log level: debug, info, warn, error
+  level: info
+  # Log format: json, text
+  format: json
+  # Maximum log file size in MB before rotation
+  max_size_mb: 100
+  # Number of rotated log files to keep
+  max_backups: 5
+  # Maximum age of rotated logs in days
+  max_age_days: 30
+
+# History
+history:
+  # Retention period in days (0 = forever)
+  retention_days: 365
+  # Maximum history entries (0 = unlimited)
+  max_entries: 0
+
+# Scheduler
+scheduler:
+  # Enable built-in scheduler (cron replacement)
+  enabled: true
+  # Recover missed jobs on daemon restart
+  recover_missed: true
+
+# Notifications
+notifications:
+  # Enable terminal notifications
+  terminal: true
+  # Email configuration (disabled by default)
+  email:
+    enabled: false
+    smtp_host: ""
+    smtp_port: 587
+    from: ""
+    to: []
+  # Webhook configuration (disabled by default)
+  webhook:
+    enabled: false
+    url: ""
+    secret: ""
+
+# REST API
+api:
+  # Enable REST API
+  enabled: false
+  # Listen address
+  listen: "127.0.0.1:8484"
+  # Enable TLS
+  tls: false
+  tls_cert: ""
+  tls_key: ""
+
+# Resource monitoring
+resources:
+  # Collection interval in seconds
+  collect_interval: 30
+  # Enable per-job resource tracking
+  per_job_tracking: true
+
+# Theme
+theme:
+  # Color scheme: dark, light
+  scheme: dark
+  # Accent color (hex)
+  accent: "#7C3AED"
+  # Enable Unicode borders and icons
+  unicode: true
+
+# Security
+security:
+  # Require root for daemon operations
+  require_root: true
+  # Enable plugin signature verification
+  verify_signatures: false
+  # Enable audit logging
+  audit_log: true
+  # Confirmation required for destructive operations
+  confirm_destructive: true

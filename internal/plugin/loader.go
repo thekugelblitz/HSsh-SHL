@@ -1,0 +1,121 @@
+// Package plugin — loader.go scans directories for plugin.yaml files
+// and loads them into Plugin metadata structs.
+package plugin
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+
+	hsshlog "github.com/hostingspell/hssh/internal/log"
+	"gopkg.in/yaml.v3"
+)
+
+// Loader scans directories and loads plugin metadata.
+type Loader struct {
+	logger *hsshlog.Logger
+}
+
+// NewLoader creates a new plugin loader.
+func NewLoader(logger *hsshlog.Logger) *Loader {
+	return &Loader{logger: logger}
+}
+
+// LoadDirectory scans a directory for plugin.yaml files and returns all
+// successfully loaded plugins. Each plugin must be in its own subdirectory
+// with a plugin.yaml file.
+//
+// Expected structure:
+//
+//	plugins/
+//	  maintenance/
+//	    trashclean/
+//	      plugin.yaml
+//	      trashclean.sh
+func (l *Loader) LoadDirectory(dir string) ([]*Plugin, error) {
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		return nil, nil // Directory doesn't exist, not an error
+	}
+
+	var plugins []*Plugin
+
+	err := filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return nil // Skip errors, continue walking
+		}
+
+		if d.IsDir() || d.Name() != "plugin.yaml" {
+			return nil
+		}
+
+		p, err := l.loadPluginFile(path)
+		if err != nil {
+			l.logger.Warn("Failed to load plugin",
+				"path", path,
+				"error", err,
+			)
+			return nil // Skip bad plugins, continue
+		}
+
+		plugins = append(plugins, p)
+		return nil
+	})
+
+	if err != nil {
+		return nil, fmt.Errorf("scanning directory %s: %w", dir, err)
+	}
+
+	return plugins, nil
+}
+
+// loadPluginFile reads and parses a single plugin.yaml file.
+func (l *Loader) loadPluginFile(path string) (*Plugin, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", path, err)
+	}
+
+	var p Plugin
+	if err := yaml.Unmarshal(data, &p); err != nil {
+		return nil, fmt.Errorf("parsing %s: %w", path, err)
+	}
+
+	// Set the base path to the directory containing plugin.yaml
+	p.BasePath = filepath.Dir(path)
+
+	// Validate required fields
+	if p.ID == "" {
+		return nil, fmt.Errorf("plugin at %s has no id", path)
+	}
+	if p.Name == "" {
+		p.Name = p.ID
+	}
+	if p.Version == "" {
+		p.Version = "0.0.0"
+	}
+	if p.Category == "" {
+		// Try to infer category from parent directory name
+		parentDir := filepath.Base(filepath.Dir(p.BasePath))
+		p.Category = Category(parentDir)
+	}
+
+	// Verify script file exists
+	if p.ScriptPath != "" {
+		scriptAbsPath := p.ResolvedScriptPath()
+		if _, err := os.Stat(scriptAbsPath); os.IsNotExist(err) {
+			l.logger.Warn("Plugin script not found",
+				"plugin", p.ID,
+				"script", scriptAbsPath,
+			)
+		}
+	}
+
+	l.logger.Debug("Plugin loaded",
+		"id", p.ID,
+		"name", p.Name,
+		"version", p.Version,
+		"category", p.Category,
+	)
+
+	return &p, nil
+}

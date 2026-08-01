@@ -1,0 +1,13 @@
+id: query_analyzer
+name: query_analyzer
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/query_analyzer.sh
+category: mysql
+script: query_analyzer.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

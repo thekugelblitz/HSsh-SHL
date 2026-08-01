@@ -1,0 +1,13 @@
+id: secrun
+name: secrun
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/secrun.sh
+category: security
+script: secrun.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

@@ -1,0 +1,13 @@
+id: fixperms
+name: fixperms
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/fixperms.sh
+category: maintenance
+script: fixperms.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

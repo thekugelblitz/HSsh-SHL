@@ -1,0 +1,13 @@
+id: check_server
+name: check_server
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/check_server.sh
+category: utilities
+script: check_server.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

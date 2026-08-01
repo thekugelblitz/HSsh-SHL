@@ -1,0 +1,13 @@
+id: trashclean
+name: trashclean
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/trashclean.sh
+category: maintenance
+script: trashclean.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

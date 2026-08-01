@@ -1,0 +1,13 @@
+id: cp-su-unsus-toggle
+name: cp-su-unsus-toggle
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/cp-su-unsus-toggle.sh
+category: utilities
+script: cp-su-unsus-toggle.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

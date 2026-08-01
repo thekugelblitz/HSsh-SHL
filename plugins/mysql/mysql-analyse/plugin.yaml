@@ -1,0 +1,13 @@
+id: mysql-analyse
+name: mysql-analyse
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/mysql-analyse.sh
+category: mysql
+script: mysql-analyse.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

@@ -1,0 +1,13 @@
+id: wp_core_restore
+name: wp_core_restore
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/wp_core_restore.sh
+category: wordpress
+script: wp_core_restore.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

@@ -1,0 +1,13 @@
+id: remove_user_db
+name: remove_user_db
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/remove_user_db.sh
+category: mysql
+script: remove_user_db.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

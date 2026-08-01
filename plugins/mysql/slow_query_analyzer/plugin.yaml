@@ -1,0 +1,13 @@
+id: slow_query_analyzer
+name: slow_query_analyzer
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/slow_query_analyzer.sh
+category: mysql
+script: slow_query_analyzer.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true

@@ -1,0 +1,13 @@
+id: auto_cleanup_install
+name: auto_cleanup_install
+version: 1.0.0
+author: HostingSpell
+description: Migrated from shlibrary/auto_cleanup_install.sh
+category: maintenance
+script: auto_cleanup_install.sh
+timeout: 3600
+parallel: false
+idempotent: false
+destructive: false
+requirements:
+  root: true
