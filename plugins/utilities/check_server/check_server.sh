@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 echo "════════ SERVER HEALTH $(date) ════════"
 echo ""
 echo "─── CPU / RAM ───"

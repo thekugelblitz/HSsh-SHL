@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 ### sli.sh v2 - LiteSpeed Load Investigation Script
 # Author: Nimit (HostingSpell)

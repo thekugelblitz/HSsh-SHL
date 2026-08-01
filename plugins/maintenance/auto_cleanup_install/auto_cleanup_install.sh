@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # Define the URL for the cleanup script
 CLEANUP_SCRIPT_URL="https://apps.hostingspell.com/public_scripts/acs/auto_cleanup_script.sh"
 # Define the cleanup script location

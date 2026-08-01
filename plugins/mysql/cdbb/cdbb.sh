@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # === Improved MySQL Core Backup Script v3 ===
 

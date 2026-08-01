@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # Description:
 # This script retrieves cPanel login-related logs for a given username.

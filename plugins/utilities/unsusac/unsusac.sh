@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 while IFS= read -r userfile; do
   user=$(basename "$userfile")
   echo "Fixing $user…"

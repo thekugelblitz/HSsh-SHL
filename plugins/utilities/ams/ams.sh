@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 RAND_ID=$((RANDOM % 90 + 10))
 SCREEN_NAME="ams$RAND_ID"

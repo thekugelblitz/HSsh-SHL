@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # Script to suspend or unsuspend a cPanel account using native WHM scripts with --force
 # Use option # Example usage:

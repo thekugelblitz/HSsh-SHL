@@ -1,8 +1,8 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # Filename: CSFreinstaller_v2.sh
 
-set -euo pipefail
+set -eo pipefail
 
 TIMESTAMP=$(date +%F-%H%M%S)
 BACKUP_DIR="/root/csfbackup-${TIMESTAMP}"

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 #
 # detect_compromise.sh
 # Scans all cPanel user crontabs and home directories for known

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 #
 # Auto restarts MySQL + LiteSpeed if load average > threshold.
 # Includes cooldown, log rotation, and optional Discord webhook alerts.

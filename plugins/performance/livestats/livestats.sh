@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # =============================================================================
 # livestats.sh - Server Health Monitor Daemon & Live Dashboard
 # For cPanel/WHM + CloudLinux + LiteSpeed/Apache servers
@@ -19,7 +19,7 @@ set -euo pipefail
 #   livestats.sh rotate           Manually rotate/purge old logs
 # =============================================================================
 
-set -euo pipefail
+set -eo pipefail
 IFS=$'\n\t'
 
 # =============================================================================

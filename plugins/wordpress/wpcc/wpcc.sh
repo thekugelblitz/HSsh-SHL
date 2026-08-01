@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # === WordPress Core Checker & Restorer v22 (Universal WHM/cPanel) ===
 

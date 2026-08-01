@@ -1,6 +1,6 @@
 #!/bin/bash
-set -euo pipefail
-set -euo pipefail
+set -eo pipefail
+set -eo pipefail
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 # === CONFIG ===

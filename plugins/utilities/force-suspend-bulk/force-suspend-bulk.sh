@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 LOG_FILE="/root/force_suspend.log"
 TMP_FILE="/tmp/suspend_entries.$$"

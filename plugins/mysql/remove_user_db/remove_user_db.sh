@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # File: remove_user_dbs.sh
 
 MYSQL_DIR="/var/lib/mysql"

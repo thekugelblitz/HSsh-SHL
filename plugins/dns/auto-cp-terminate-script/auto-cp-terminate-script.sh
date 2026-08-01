@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # Set the suspension reason
 SUSPENSION_REASON="Overdue on Payment"

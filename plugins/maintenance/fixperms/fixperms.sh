@@ -1,5 +1,5 @@
 #! /bin/bash
-set -euo pipefail
+set -eo pipefail
 # 
 # License: GNU General Public License v3.0
 # See the Github page for full license and notes:

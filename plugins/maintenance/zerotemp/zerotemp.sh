@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # Get the directory of the script
 SCRIPT_DIR="$(dirname "$0")"

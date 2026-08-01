@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # ============================================================
 #  SLOW QUERY ANALYZER
 #  For: cPanel / WHM / MariaDB servers

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # ============================================================
 #  USER QUERY ANALYZER
 #  For: cPanel / WHM / MariaDB / CloudLinux / LiteSpeed

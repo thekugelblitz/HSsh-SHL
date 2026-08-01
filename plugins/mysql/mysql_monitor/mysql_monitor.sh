@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # ==================================================
 # MySQL cPanel Processlist Monitor (v2)
 # Live colored display + long queries + 10min history + load averages

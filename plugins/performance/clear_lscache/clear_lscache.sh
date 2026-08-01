@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 #
 # clear_lscache.sh
 #
@@ -28,7 +28,7 @@ set -euo pipefail
 #   -h            Display help
 #
 
-set -euo pipefail
+set -eo pipefail
 
 # Default options
 DRY_RUN=0

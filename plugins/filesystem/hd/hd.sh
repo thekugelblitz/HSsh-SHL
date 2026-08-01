@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 LOG_DIR="/usr/local/apache/domlogs"
 LINES=5000

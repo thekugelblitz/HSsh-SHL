@@ -227,8 +227,12 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 
 	// Build command arguments
 	args := []string{scriptPath}
-	for key, val := range j.Params {
-		args = append(args, "--"+key, val)
+	for _, paramDef := range p.Params {
+		if val, ok := j.Params[paramDef.Name]; ok {
+			args = append(args, val)
+		} else {
+			args = append(args, "")
+		}
 	}
 
 	// Execute the bash script

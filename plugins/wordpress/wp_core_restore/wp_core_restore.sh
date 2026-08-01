@@ -1,9 +1,9 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # WordPress Core Restoration Script with Verbose Output
 
-set -euo pipefail
+set -eo pipefail
 IFS=$'\n\t'
 
 RED="\033[0;31m"

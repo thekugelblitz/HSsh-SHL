@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # === rgs.sh ===
 # Usage: ./rgs.sh <cpanel_username>

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 # Kill all MySQL Sleep processes (except system/replication)
 # No logging, no output, minimal footprint
 

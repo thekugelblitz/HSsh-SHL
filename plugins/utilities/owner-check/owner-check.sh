@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # Function to check the owner of a cPanel account
 function check_account_owner() {

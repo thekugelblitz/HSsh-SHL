@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 # JetBackup MySQL Backup Report for All cPanel Users (v1)
 # Checks if MySQL backups exist for each user, including remote destinations.

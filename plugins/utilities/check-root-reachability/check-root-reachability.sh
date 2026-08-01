@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -eo pipefail
 
 LOG_FILE="/var/log/root-reachability.log"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')

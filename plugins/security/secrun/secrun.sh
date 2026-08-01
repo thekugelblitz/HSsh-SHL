@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 # secrun.sh — cPanel/WHM per-account security audit + AV/malware scans
 # Version: 1.4 (2025-08-20)
 #
@@ -38,7 +38,7 @@ set -euo pipefail
 # Safety:
 #   - Run as root. Uses nice/ionice. Skips noisy/extraneous dirs by default.
 
-set -euo pipefail
+set -eo pipefail
 
 # ---------- Styling ----------
 RED="$(tput setaf 1 2>/dev/null || true)"
