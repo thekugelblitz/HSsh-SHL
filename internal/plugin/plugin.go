@@ -63,6 +63,7 @@ type Plugin struct {
 	Version     string   `yaml:"version"     json:"version"`
 	Author      string   `yaml:"author"      json:"author"`
 	Description string   `yaml:"description" json:"description"`
+	HelpText    string   `yaml:"-"           json:"help_text"` // Extracted from script
 	Tags        []string `yaml:"tags"        json:"tags,omitempty"`
 
 	// Classification

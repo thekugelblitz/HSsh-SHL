@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"os/exec"
+	"strings"
 	"sync"
 	"time"
 
@@ -30,10 +31,10 @@ type Manager struct {
 	registry *plugin.Registry
 	store    HistoryRecorder
 
-	mu       sync.RWMutex
-	jobs     map[string]*Job        // All active jobs by ID
-	cancels  map[string]context.CancelFunc // Cancel functions for running jobs
-	queue    chan *Job               // Pending jobs waiting to run
+	mu      sync.RWMutex
+	jobs    map[string]*Job               // All active jobs by ID
+	cancels map[string]context.CancelFunc // Cancel functions for running jobs
+	queue   chan *Job                     // Pending jobs waiting to run
 
 }
 
@@ -227,12 +228,17 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 
 	// Build command arguments
 	args := []string{scriptPath}
-	for _, paramDef := range p.Params {
-		if val, ok := j.Params[paramDef.Name]; ok {
-			args = append(args, val)
-		} else {
-			args = append(args, "")
+	if len(p.Params) > 0 {
+		for _, paramDef := range p.Params {
+			if val, ok := j.Params[paramDef.Name]; ok {
+				args = append(args, val)
+			} else {
+				args = append(args, "")
+			}
 		}
+	} else if raw, ok := j.Params["_raw_args"]; ok && raw != "" {
+		rawArgs := strings.Fields(raw)
+		args = append(args, rawArgs...)
 	}
 
 	// Execute the bash script

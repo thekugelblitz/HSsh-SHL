@@ -144,20 +144,34 @@ func (m *PluginsModel) initForm() {
 		for _, param := range rawParams.([]interface{}) {
 			pm := param.(map[string]interface{})
 			m.params = append(m.params, pm)
-			
-			ti := textinput.New()
-			ti.Placeholder = fmt.Sprintf("Enter %s...", pm["name"])
-			ti.CharLimit = 156
-			ti.SetWidth(40)
-			m.inputs = append(m.inputs, ti)
 		}
 	}
+
+	if len(m.params) == 0 {
+		m.params = append(m.params, map[string]interface{}{
+			"name":        "_raw_args",
+			"description": "Raw Arguments",
+			"required":    false,
+		})
+	}
 	
-	// Add a dummy input for the submit button to allow focusing it
-	ti := textinput.New()
-	ti.SetValue(" [ Submit Job ] ")
-	ti.Blur()
-	m.inputs = append(m.inputs, ti)
+	for _, pm := range m.params {
+		ti := textinput.New()
+		
+		placeholder := fmt.Sprintf("Enter %s...", pm["name"])
+		if pm["name"] == "_raw_args" {
+			placeholder = "e.g. -sql or user domain.com"
+		}
+		
+		ti.Placeholder = placeholder
+		ti.CharLimit = 156
+		ti.SetWidth(40)
+		m.inputs = append(m.inputs, ti)
+	}
+	
+	// Add submit button mock input
+	m.inputs = append(m.inputs, textinput.New())
+	m.inputs[len(m.inputs)-1].SetValue("[ Submit Job ]")
 	
 	m.focus = 0
 	m.state = stateForm
@@ -270,7 +284,11 @@ func (m *PluginsModel) viewForm() tea.View {
 		if pm["required"].(bool) {
 			req = lipgloss.NewStyle().Foreground(m.app.styles.Theme.Error).Render("*")
 		}
-		sb.WriteString(fmt.Sprintf(" %s%s:\n", pm["name"], req))
+		label := pm["name"].(string)
+		if label == "_raw_args" {
+			label = "Raw Arguments"
+		}
+		sb.WriteString(fmt.Sprintf(" %s%s:\n", label, req))
 		sb.WriteString(m.inputs[i].View() + "\n\n")
 	}
 	
@@ -282,7 +300,28 @@ func (m *PluginsModel) viewForm() tea.View {
 	
 	sb.WriteString(m.app.styles.Subtitle.Render("  ↑/↓: Navigate • Enter: Submit • Esc: Cancel"))
 	
-	return tea.NewView(sb.String())
+	formView := sb.String()
+
+	// Help Text View
+	helpStr := ""
+	if ht, ok := p["help_text"].(string); ok && ht != "" && ht != "No help found in script." {
+		helpTitle := lipgloss.NewStyle().Foreground(m.app.styles.Theme.Primary).Bold(true).Render("Script Help/Usage:")
+		helpText := m.app.styles.Subtitle.Render(ht)
+		
+		helpBox := lipgloss.NewStyle().
+			Border(lipgloss.RoundedBorder()).
+			BorderForeground(m.app.styles.Theme.Border).
+			Padding(1, 2).
+			Render(lipgloss.JoinVertical(lipgloss.Left, helpTitle, "", helpText))
+		
+		helpStr = "   " + helpBox
+	}
+	
+	if helpStr != "" {
+		return tea.NewView(lipgloss.JoinHorizontal(lipgloss.Top, formView, helpStr))
+	}
+	
+	return tea.NewView(formView)
 }
 
 func (m *PluginsModel) Resize(w, h int) {

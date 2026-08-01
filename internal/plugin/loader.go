@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	hsshlog "github.com/hostingspell/hssh/internal/log"
 	"gopkg.in/yaml.v3"
@@ -107,6 +108,8 @@ func (l *Loader) loadPluginFile(path string) (*Plugin, error) {
 				"plugin", p.ID,
 				"script", scriptAbsPath,
 			)
+		} else {
+			p.HelpText = extractHelpText(scriptAbsPath)
 		}
 	}
 
@@ -118,4 +121,65 @@ func (l *Loader) loadPluginFile(path string) (*Plugin, error) {
 	)
 
 	return &p, nil
+}
+
+func extractHelpText(scriptPath string) string {
+	data, err := os.ReadFile(scriptPath)
+	if err != nil {
+		return ""
+	}
+	lines := strings.Split(string(data), "\n")
+	var helpLines []string
+	
+	inHelpBlock := false
+	blockType := ""
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		
+		if !inHelpBlock {
+			if strings.Contains(strings.ToLower(trimmed), "usage:") {
+				inHelpBlock = true
+				if strings.HasPrefix(trimmed, "#") {
+					blockType = "#"
+				} else if strings.HasPrefix(trimmed, "echo") {
+					blockType = "echo"
+				} else {
+					blockType = "other"
+				}
+				helpLines = append(helpLines, trimmed)
+			}
+		} else {
+			if trimmed == "" {
+				break
+			}
+			if blockType == "#" && !strings.HasPrefix(trimmed, "#") {
+				break
+			}
+			if blockType == "echo" && !strings.HasPrefix(trimmed, "echo") {
+				break
+			}
+			helpLines = append(helpLines, trimmed)
+			if len(helpLines) > 10 {
+				break
+			}
+		}
+	}
+	
+	if len(helpLines) == 0 {
+		return "No help found in script."
+	}
+	
+	for i, l := range helpLines {
+		helpLines[i] = strings.ReplaceAll(l, "echo -e \"", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "echo \"", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "\"", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "\\n", "\n")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "${RESET}", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "${RED}", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "${YELLOW}", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "${BOLD}", "")
+		helpLines[i] = strings.ReplaceAll(helpLines[i], "${NC}", "")
+	}
+	
+	return strings.Join(helpLines, "\n")
 }
