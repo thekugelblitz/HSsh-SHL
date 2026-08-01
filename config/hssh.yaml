@@ -21,6 +21,7 @@ paths:
   data_dir: /var/lib/hssh
   # Plugin directories (scanned in order, first match wins)
   plugin_dirs:
+    - /var/lib/hssh/plugins
     - /usr/lib/hssh/plugins
     - /etc/hssh/plugins
     - ~/.hssh/plugins
