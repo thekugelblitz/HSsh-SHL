@@ -6,6 +6,7 @@ package ipc
 import (
 	"time"
 
+	"github.com/hostingspell/hssh/internal/history"
 	"github.com/hostingspell/hssh/internal/job"
 	"github.com/hostingspell/hssh/internal/plugin"
 )
@@ -159,6 +160,24 @@ func JobListFromJobs(jobs []*job.Job) []map[string]interface{} {
 			"progress":  j.Progress,
 			"duration":  j.Duration().String(),
 			"created_at": j.CreatedAt,
+		}
+	}
+	return result
+}
+
+func JobListFromHistory(history []history.JobData) []map[string]interface{} {
+	result := make([]map[string]interface{}, len(history))
+	for i, h := range history {
+		dur := time.Duration(h.DurationMs) * time.Millisecond
+		result[i] = map[string]interface{}{
+			"id":        h.ID,
+			"plugin_id": h.PluginID,
+			"state":     h.State,
+			"owner":     h.Owner,
+			"priority":  h.Priority,
+			"progress":  h.ProgressPercent,
+			"duration":  dur.String(),
+			"created_at": h.CreatedAt,
 		}
 	}
 	return result

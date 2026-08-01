@@ -146,10 +146,28 @@ func (s *Server) dispatch(ctx context.Context, req *ipc.Request) *ipc.Response {
 
 	case ipc.MsgListJobs:
 		jobs := s.daemon.manager.ListActive()
+		hist, _ := s.daemon.store.GetHistory(20, 0, "", "") // Add 20 recent jobs
+		
+		result := ipc.JobListFromJobs(jobs)
+		
+		// Dedup running jobs from history so they don't appear twice
+		activeIDs := make(map[string]bool)
+		for _, j := range jobs {
+			activeIDs[j.ID] = true
+		}
+		
+		histList := ipc.JobListFromHistory(hist)
+		for _, h := range histList {
+			id := h["id"].(string)
+			if !activeIDs[id] {
+				result = append(result, h)
+			}
+		}
+
 		return &ipc.Response{
 			Type:    ipc.MsgJobList,
 			Success: true,
-			Data:    ipc.JobListFromJobs(jobs),
+			Data:    result,
 		}
 
 	case ipc.MsgGetJob:
