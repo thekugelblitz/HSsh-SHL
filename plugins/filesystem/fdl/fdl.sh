@@ -11,7 +11,7 @@ cleanup() {
 trap cleanup SIGINT
 
 # Create a log file with the current date and time
-log_file="cleanup_log_$(date +'%Y%m%d_%H%M%S').log"
+log_file="/dev/stdout"
 echo "Log file created: $log_file" | tee -a "$log_file"
 
 # Detect all home-like directories dynamically and sort them by available space (lowest first)

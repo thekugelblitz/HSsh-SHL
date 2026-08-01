@@ -18,13 +18,19 @@ func (m *JobsModel) tick() tea.Cmd {
 }
 
 type JobsModel struct {
-	app    *AppModel
-	width  int
-	height int
-
-	jobs []map[string]interface{}
-	err  error
+	app     *AppModel
+	jobs    []map[string]interface{}
+	err     error
+	width   int
+	height  int
+	cursor  int
+	state   int
 }
+
+const (
+	jobsStateList = iota
+	jobsStateMenu
+)
 
 func NewJobs(app *AppModel) *JobsModel {
 	return &JobsModel{app: app}
@@ -56,16 +62,75 @@ func (m *JobsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case jobsLoadedMsg:
 		m.jobs = msg.jobs
 		m.err = nil
+		if m.cursor >= len(m.jobs) {
+			m.cursor = len(m.jobs) - 1
+			if m.cursor < 0 {
+				m.cursor = 0
+			}
+		}
 	case errMsg:
 		m.err = msg.err
 	case jobsTickMsg:
 		return m, tea.Batch(m.Load(), m.tick())
 	case tea.KeyMsg:
-		if msg.String() == "r" {
-			return m, m.Load()
+		if m.state == jobsStateList {
+			switch msg.String() {
+			case "up", "k":
+				if m.cursor > 0 {
+					m.cursor--
+				}
+			case "down", "j":
+				if m.cursor < len(m.jobs)-1 {
+					m.cursor++
+				}
+			case "enter":
+				if len(m.jobs) > 0 {
+					m.state = jobsStateMenu
+				}
+			case "r":
+				return m, m.Load()
+			}
+		} else if m.state == jobsStateMenu {
+			switch msg.String() {
+			case "esc", "q":
+				m.state = jobsStateList
+			case "1":
+				jobID := m.jobs[m.cursor]["id"].(string)
+				m.state = jobsStateList
+				return m, func() tea.Msg { return viewJobLogsMsg{jobID: jobID} }
+			case "2":
+				jobID := m.jobs[m.cursor]["id"].(string)
+				m.state = jobsStateList
+				return m, m.actionJob(ipc.MsgPauseJob, jobID)
+			case "3":
+				jobID := m.jobs[m.cursor]["id"].(string)
+				m.state = jobsStateList
+				return m, m.actionJob(ipc.MsgResumeJob, jobID)
+			case "4":
+				jobID := m.jobs[m.cursor]["id"].(string)
+				m.state = jobsStateList
+				return m, m.actionJob(ipc.MsgStopJob, jobID)
+			}
 		}
 	}
 	return m, nil
+}
+
+func (m *JobsModel) actionJob(typ ipc.MessageType, jobID string) tea.Cmd {
+	return func() tea.Msg {
+		req := ipc.Request{
+			Type: typ,
+			ID:   jobID,
+		}
+		var resp ipc.Response
+		if err := m.app.client.SendRequest(req, &resp); err != nil {
+			return errMsg{err}
+		}
+		if !resp.Success {
+			return errMsg{fmt.Errorf("Action failed: %s", resp.Error)}
+		}
+		return m.Load()()
+	}
 }
 
 func (m *JobsModel) View() tea.View {
@@ -80,10 +145,10 @@ func (m *JobsModel) View() tea.View {
 	}
 
 	var sb strings.Builder
-	sb.WriteString(fmt.Sprintf("%-10s %-20s %-15s %-15s\n", "ID", "PLUGIN", "STATE", "DURATION"))
+	sb.WriteString(fmt.Sprintf("  %-10s %-20s %-15s %-15s\n", "ID", "PLUGIN", "STATE", "DURATION"))
 	sb.WriteString(strings.Repeat("─", 65) + "\n")
 	
-	for _, j := range m.jobs {
+	for i, j := range m.jobs {
 		id := j["id"].(string)[:8]
 		plugin := j["plugin_id"].(string)
 		state := j["state"].(string)
@@ -99,7 +164,26 @@ func (m *JobsModel) View() tea.View {
 			stateStyled = state
 		}
 		
-		sb.WriteString(fmt.Sprintf("%-10s %-20s %-15s %-15s\n", id, plugin, stateStyled, duration))
+		cursor := "  "
+		style := lipgloss.NewStyle()
+		if i == m.cursor {
+			cursor = m.app.styles.ActiveTab.Render("▶ ")
+			style = lipgloss.NewStyle().Foreground(m.app.styles.Theme.Primary).Bold(true)
+		}
+		
+		line := fmt.Sprintf("%-10s %-20s %-15s %-15s", id, plugin, stateStyled, duration)
+		sb.WriteString(cursor + style.Render(line) + "\n")
+	}
+	
+	if m.state == jobsStateMenu {
+		menuBox := lipgloss.NewStyle().
+			Border(lipgloss.RoundedBorder()).
+			BorderForeground(m.app.styles.Theme.Primary).
+			Padding(1, 2).
+			Render("Job Actions:\n\n[1] View Logs\n[2] Pause\n[3] Resume\n[4] Kill\n\n[Esc] Cancel")
+		sb.WriteString("\n" + menuBox + "\n")
+	} else {
+		sb.WriteString("\n" + m.app.styles.Subtitle.Render("  ↑/↓: Navigate • Enter: Options • r: Reload"))
 	}
 
 	return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, title, "", sb.String()))

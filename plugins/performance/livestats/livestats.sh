@@ -537,7 +537,7 @@ _check_alerts() {
 _write_log() {
     local line="$1"
     local log_file
-    log_file=$(_today_log)
+    log_file="/dev/stdout"
 
     # Write header if new file
     if [ ! -f "$log_file" ]; then

@@ -24,7 +24,7 @@ IFS=$'\n\t'
 # =============================================================================
 readonly SCRIPT_VERSION="1.0.1"
 readonly SCRIPT_NAME="$(basename "$0")"
-readonly LOG_FILE="/var/log/wpcrondis.log"
+readonly LOG_FILE="/dev/stdout"
 readonly CPANEL_USERS_DIR="/var/cpanel/users"
 readonly HOME_BASE="/home"
 readonly SESSION_ID="$(date '+%Y%m%d%H%M%S')_$$"

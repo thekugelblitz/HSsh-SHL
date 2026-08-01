@@ -6,7 +6,7 @@ set -eo pipefail
 
 TIMESTAMP=$(date +%F-%H%M%S)
 BACKUP_DIR="/root/csfbackup-${TIMESTAMP}"
-LOGFILE="/root/CSFreinstaller.log"
+LOGFILE="/dev/stdout"
 INSTALL_LOG="/root/CSF-install.log"
 
 # Log function

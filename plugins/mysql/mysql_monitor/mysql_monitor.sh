@@ -5,7 +5,7 @@ set -eo pipefail
 # Live colored display + long queries + 10min history + load averages
 # ==================================================
 
-LOGFILE="/var/log/mysql_culprit_monitor.log"
+LOGFILE="/dev/stdout"
 INTERVAL=3   # seconds between checks
 THRESHOLD=20 # active queries threshold
 LONGTIME=30  # long-running query threshold (seconds)

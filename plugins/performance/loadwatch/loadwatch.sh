@@ -8,7 +8,7 @@ set -eo pipefail
 ### ===== CONFIGURATION =====
 THRESHOLD=90              # Load average threshold
 COOLDOWN=180              # Cooldown in seconds (default: 3 minutes)
-LOG_FILE="/var/log/loadwatch.log"
+LOG_FILE="/dev/stdout"
 MAX_LOG_SIZE=$((10 * 1024 * 1024))   # 10 MB
 STATE_FILE="/root/loadwatch.last"    # store last run info safely in /root
 

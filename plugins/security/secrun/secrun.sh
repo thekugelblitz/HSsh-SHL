@@ -59,7 +59,7 @@ SCRIPT_NAME="$(basename "$0")"
 START_TS="$(date +%Y%m%d_%H%M%S)"
 BASE_DIR="/secrun"
 LOG_DIR="$BASE_DIR/log"
-LOGFILE=""
+LOGFILE="/dev/stdout"
 INSIDE_SCREEN_FLAG="${INSIDE_SCREEN:-0}"
 
 ASSUME_YES=0

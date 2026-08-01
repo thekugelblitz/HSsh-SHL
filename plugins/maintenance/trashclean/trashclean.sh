@@ -9,7 +9,7 @@ set -eo pipefail
 #############################################
 
 DATE=$(date +"%Y%m%d-%H%M%S")
-LOGFILE="/root/trash-clean-log-$DATE.log"
+LOGFILE="/dev/stdout"
 
 echo "=========================================" | tee -a $LOGFILE
 echo "cPanel Trash Cleanup Started: $(date)" | tee -a $LOGFILE

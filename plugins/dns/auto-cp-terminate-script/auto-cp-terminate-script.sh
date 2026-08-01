@@ -6,7 +6,7 @@ SUSPENSION_REASON="Overdue on Payment"
 
 # Create a log file with the current date and time
 current_datetime=$(date +"%Y%m%d%H%M%S")
-log_file="auto-terminate-log-$current_datetime.txt"
+log_file="/dev/stdout"
 
 # Initialize counters
 root_owned_deleted=0

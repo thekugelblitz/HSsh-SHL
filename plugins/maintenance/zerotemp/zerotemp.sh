@@ -3,7 +3,7 @@ set -eo pipefail
 
 # Get the directory of the script
 SCRIPT_DIR="$(dirname "$0")"
-LOG_FILE="$SCRIPT_DIR/ZeroTemp.txt"
+LOG_FILE="/dev/stdout"
 TMPWATCH_CMD="/usr/sbin/tmpwatch"
 MAX_LOG_SIZE=$((100 * 1024 * 1024))  # 100 MB
 MAX_RETRIES=1  # Maximum number of retries after cleaning

@@ -120,12 +120,14 @@ func (m *PluginsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	
 	if m.state == stateForm {
-		// Just handle cursor blinks
-		for i := range m.inputs {
-			var cmd tea.Cmd
-			m.inputs[i], cmd = m.inputs[i].Update(msg)
-			if cmd != nil {
-				cmds = append(cmds, cmd)
+		// Just handle cursor blinks and non-key messages
+		if _, ok := msg.(tea.KeyMsg); !ok {
+			for i := range m.inputs {
+				var cmd tea.Cmd
+				m.inputs[i], cmd = m.inputs[i].Update(msg)
+				if cmd != nil {
+					cmds = append(cmds, cmd)
+				}
 			}
 		}
 	}

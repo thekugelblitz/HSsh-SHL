@@ -4,7 +4,7 @@ set -eo pipefail
 
 MYSQL_DIR="/var/lib/mysql"
 USER_LIST="/root/list_of_users-2025-07-05"    # Change this to your actual file path
-LOGFILE="/var/log/remove_user_dbs-$(date +%F-%H%M%S).log"
+LOGFILE="/dev/stdout"
 
 echo "==== Deletion Started at $(date) ====" | tee -a "$LOGFILE"
 cd "$MYSQL_DIR" || { echo "Failed to cd to $MYSQL_DIR"; exit 1; }

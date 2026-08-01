@@ -11,7 +11,7 @@ cat > "$SESSION_FILE" <<'EOF'
 #!/bin/bash
 LOGDIR="/root/ams_logs"
 mkdir -p "$LOGDIR"
-LOGFILE="$LOGDIR/migration_$(date +%F_%T).log"
+LOGFILE="/dev/stdout"
 
 log() {
     echo -e "[`date '+%F %T'`] $*" | tee -a "$LOGFILE"

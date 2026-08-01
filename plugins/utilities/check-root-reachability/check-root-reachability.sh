@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 
-LOG_FILE="/var/log/root-reachability.log"
+LOG_FILE="/dev/stdout"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
 # Expected IPs map

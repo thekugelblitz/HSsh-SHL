@@ -55,7 +55,7 @@ fi
 # Begin standard backup
 DATESTAMP=$(date +'%F')
 BACKUP_FOLDER="$BACKUP_DIR/cdbb-$DATESTAMP"
-LOGFILE="$BACKUP_FOLDER/backup.log"
+LOGFILE="/dev/stdout"
 MAIL_SCRIPT="/etc/cdbb/sendlog.php"
 
 show_banner

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eo pipefail
 
-LOG_FILE="/root/force_suspend.log"
+LOG_FILE="/dev/stdout"
 TMP_FILE="/tmp/suspend_entries.$$"
 > "$LOG_FILE"
 

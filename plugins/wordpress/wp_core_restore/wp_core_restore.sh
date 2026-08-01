@@ -12,7 +12,7 @@ CYAN="\033[0;36m"
 YELLOW="\033[1;33m"
 RESET="\033[0m"
 
-log_file="wp_restore_$(date +%Y%m%d_%H%M%S).log"
+log_file="/dev/stdout"
 
 # Check for bash usage
 if [ -z "$BASH_VERSION" ]; then
