@@ -15,11 +15,8 @@ TimeoutStopSec=30
 KillMode=process
 LimitNOFILE=100000
 
-# Hardening (optional, but recommended)
-ProtectSystem=full
-ProtectHome=read-only
-PrivateTmp=true
-NoNewPrivileges=true
+# Unrestricted root access for cPanel system administration
+# ProtectSystem and ProtectHome disabled so maintenance plugins can modify /home and /etc
 
 [Install]
 WantedBy=multi-user.target

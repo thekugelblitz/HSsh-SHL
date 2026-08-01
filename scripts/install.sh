@@ -17,6 +17,9 @@ mkdir -p /var/lib/hssh/data
 mkdir -p /var/lib/hssh/plugins
 mkdir -p /var/log/hssh/jobs
 
+echo "-> Stopping existing daemon..."
+systemctl stop hsshd 2>/dev/null || true
+
 echo "-> Copying binaries..."
 cp hssh /usr/local/bin/
 cp hsshd /usr/local/bin/
