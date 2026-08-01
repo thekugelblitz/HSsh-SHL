@@ -94,7 +94,7 @@ func (l *Logger) JobLogger(jobID string) *log.Logger {
 				TimeFormat:      time.RFC3339,
 				Prefix:          jobID[:8],
 			})
-			jl.SetLevel(l.base.GetLevel())
+			jl.SetLevel(log.DebugLevel)
 			l.jobs[jobID] = jl
 			return jl
 		}

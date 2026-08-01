@@ -10,4 +10,10 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: account
+      type: string
+      description: -a <cPanel_account> OR -all
+      required: false
+      default: -all

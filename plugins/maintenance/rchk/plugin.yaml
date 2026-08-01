@@ -10,4 +10,29 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: cpanel_user
+      type: string
+      description: Parameter $1 (CPANEL_USER)
+      required: true
+    - name: -l
+      type: string
+      description: Flag -l
+      required: false
+    - name: -c
+      type: string
+      description: Flag -c
+      required: false
+    - name: -e
+      type: string
+      description: Flag -e
+      required: false
+    - name: -a
+      type: string
+      description: Flag -a
+      required: false
+    - name: -m
+      type: string
+      description: Flag -m
+      required: false

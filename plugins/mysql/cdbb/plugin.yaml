@@ -10,4 +10,9 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: sqlfile
+      type: string
+      description: Parameter $3 (SQLFILE)
+      required: false

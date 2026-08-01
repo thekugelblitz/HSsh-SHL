@@ -10,4 +10,9 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: domain
+      type: string
+      description: Target WordPress Domain (e.g., example.com)
+      required: true

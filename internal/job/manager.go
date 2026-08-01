@@ -301,7 +301,7 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 		scanner := bufio.NewScanner(stdout)
 		for scanner.Scan() {
 			line := scanner.Text()
-			jlog.Debug(line)
+			jlog.Info(line)
 		}
 	}()
 

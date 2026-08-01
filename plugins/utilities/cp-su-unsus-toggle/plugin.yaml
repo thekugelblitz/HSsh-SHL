@@ -10,4 +10,14 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: action
+      type: string
+      description: 'Action: suspend | unsuspend'
+      required: true
+      default: suspend
+    - name: username
+      type: string
+      description: cPanel Username
+      required: true

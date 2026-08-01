@@ -10,4 +10,10 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: target
+      type: string
+      description: Target domain OR 'all'
+      required: false
+      default: all

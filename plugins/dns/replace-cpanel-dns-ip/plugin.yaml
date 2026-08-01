@@ -10,4 +10,9 @@ parallel: false
 idempotent: false
 destructive: false
 requirements:
-  root: true
+    root: true
+params:
+    - name: arguments
+      type: string
+      description: Command line arguments / options for this script
+      required: false
