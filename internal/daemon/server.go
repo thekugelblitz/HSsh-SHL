@@ -126,6 +126,24 @@ func (s *Server) dispatch(ctx context.Context, req *ipc.Request) *ipc.Response {
 		}
 		return ipc.NewOKResponse("job stopped")
 
+	case ipc.MsgPauseJob:
+		if req.ID == "" {
+			return ipc.NewErrorResponse("job ID is required")
+		}
+		if err := s.daemon.manager.Pause(req.ID); err != nil {
+			return ipc.NewErrorResponse(err.Error())
+		}
+		return ipc.NewOKResponse("job paused")
+
+	case ipc.MsgResumeJob:
+		if req.ID == "" {
+			return ipc.NewErrorResponse("job ID is required")
+		}
+		if err := s.daemon.manager.Resume(req.ID); err != nil {
+			return ipc.NewErrorResponse(err.Error())
+		}
+		return ipc.NewOKResponse("job resumed")
+
 	case ipc.MsgListJobs:
 		jobs := s.daemon.manager.ListActive()
 		return &ipc.Response{

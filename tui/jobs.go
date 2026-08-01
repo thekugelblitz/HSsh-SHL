@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/hostingspell/hssh/internal/ipc"
 )
 
 type jobsTickMsg time.Time
@@ -18,13 +19,13 @@ func (m *JobsModel) tick() tea.Cmd {
 }
 
 type JobsModel struct {
-	app     *AppModel
-	jobs    []map[string]interface{}
-	err     error
-	width   int
-	height  int
-	cursor  int
-	state   int
+	app    *AppModel
+	jobs   []map[string]interface{}
+	err    error
+	width  int
+	height int
+	cursor int
+	state  int
 }
 
 const (
@@ -45,12 +46,12 @@ func (m *JobsModel) Load() tea.Cmd {
 		if !resp.Success {
 			return errMsg{fmt.Errorf(resp.Error)}
 		}
-		
+
 		jobs := []map[string]interface{}{}
 		for _, j := range resp.Data.([]interface{}) {
 			jobs = append(jobs, j.(map[string]interface{}))
 		}
-		
+
 		return jobsLoadedMsg{jobs}
 	}
 }
@@ -118,12 +119,12 @@ func (m *JobsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m *JobsModel) actionJob(typ ipc.MessageType, jobID string) tea.Cmd {
 	return func() tea.Msg {
-		req := ipc.Request{
+		req := &ipc.Request{
 			Type: typ,
 			ID:   jobID,
 		}
-		var resp ipc.Response
-		if err := m.app.client.SendRequest(req, &resp); err != nil {
+		resp, err := m.app.client.Send(req)
+		if err != nil {
 			return errMsg{err}
 		}
 		if !resp.Success {
@@ -137,9 +138,9 @@ func (m *JobsModel) View() tea.View {
 	if m.err != nil {
 		return tea.NewView(m.app.styles.ErrorMsg.Render("Error: " + m.err.Error()))
 	}
-	
+
 	title := m.app.styles.Title.Render("Active Jobs")
-	
+
 	if len(m.jobs) == 0 {
 		return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, title, "", "No active jobs."))
 	}
@@ -147,13 +148,13 @@ func (m *JobsModel) View() tea.View {
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("  %-10s %-20s %-15s %-15s\n", "ID", "PLUGIN", "STATE", "DURATION"))
 	sb.WriteString(strings.Repeat("─", 65) + "\n")
-	
+
 	for i, j := range m.jobs {
 		id := j["id"].(string)[:8]
 		plugin := j["plugin_id"].(string)
 		state := j["state"].(string)
 		duration := j["duration"].(string)
-		
+
 		var stateStyled string
 		switch state {
 		case "running":
@@ -163,18 +164,18 @@ func (m *JobsModel) View() tea.View {
 		default:
 			stateStyled = state
 		}
-		
+
 		cursor := "  "
 		style := lipgloss.NewStyle()
 		if i == m.cursor {
 			cursor = m.app.styles.ActiveTab.Render("▶ ")
 			style = lipgloss.NewStyle().Foreground(m.app.styles.Theme.Primary).Bold(true)
 		}
-		
+
 		line := fmt.Sprintf("%-10s %-20s %-15s %-15s", id, plugin, stateStyled, duration)
 		sb.WriteString(cursor + style.Render(line) + "\n")
 	}
-	
+
 	if m.state == jobsStateMenu {
 		menuBox := lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).

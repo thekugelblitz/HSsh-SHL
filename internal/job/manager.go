@@ -34,6 +34,7 @@ type Manager struct {
 	mu      sync.RWMutex
 	jobs    map[string]*Job               // All active jobs by ID
 	cancels map[string]context.CancelFunc // Cancel functions for running jobs
+	cmds    map[string]*exec.Cmd          // Running commands for signal control
 	queue   chan *Job                     // Pending jobs waiting to run
 
 }
@@ -121,29 +122,38 @@ func (m *Manager) Submit(pluginID string, params map[string]string) (*Job, error
 
 // Stop cancels a running job.
 func (m *Manager) Stop(jobID string) error {
-	m.mu.RLock()
-	j, exists := m.jobs[jobID]
-	cancelFn, hasCancel := m.cancels[jobID]
-	m.mu.RUnlock()
+	m.mu.Lock()
+	cancel, ok := m.cancels[jobID]
+	m.mu.Unlock()
 
-	if !exists {
-		return fmt.Errorf("job not found: %s", jobID)
+	if !ok {
+		return fmt.Errorf("job not found or not running: %s", jobID)
 	}
 
-	state := j.GetState()
-	if state.IsTerminal() {
-		return fmt.Errorf("job %s is already in terminal state: %s", jobID[:8], state)
-	}
-
-	if hasCancel {
-		cancelFn()
-	}
-
-	j.SetState(StateCancelled)
-	m.store.RecordJobEnd(j)
-
-	m.logger.Info("Job stopped", "job_id", jobID[:8])
+	cancel()
 	return nil
+}
+
+// Pause sends SIGSTOP to a running job
+func (m *Manager) Pause(jobID string) error {
+	m.mu.Lock()
+	cmd, ok := m.cmds[jobID]
+	m.mu.Unlock()
+	if !ok || cmd == nil || cmd.Process == nil {
+		return fmt.Errorf("job not running")
+	}
+	return exec.Command("kill", "-STOP", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
+}
+
+// Resume sends SIGCONT to a paused job
+func (m *Manager) Resume(jobID string) error {
+	m.mu.Lock()
+	cmd, ok := m.cmds[jobID]
+	m.mu.Unlock()
+	if !ok || cmd == nil || cmd.Process == nil {
+		return fmt.Errorf("job not running")
+	}
+	return exec.Command("kill", "-CONT", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
 }
 
 // Get returns a job by ID, or nil if not found.
@@ -244,6 +254,19 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 	// Execute the bash script
 	cmd := exec.CommandContext(jobCtx, "bash", args...)
 	cmd.Dir = p.BasePath
+
+	m.mu.Lock()
+	if m.cmds == nil {
+		m.cmds = make(map[string]*exec.Cmd)
+	}
+	m.cmds[j.ID] = cmd
+	m.mu.Unlock()
+	
+	defer func() {
+		m.mu.Lock()
+		delete(m.cmds, j.ID)
+		m.mu.Unlock()
+	}()
 
 	// Capture stdout for progress parsing
 	stdout, err := cmd.StdoutPipe()
