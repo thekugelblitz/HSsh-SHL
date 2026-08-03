@@ -2,7 +2,7 @@ id: livestats
 name: livestats
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/livestats.sh
+description: Collect real-time system performance statistics.
 category: performance
 script: livestats.sh
 timeout: 3600

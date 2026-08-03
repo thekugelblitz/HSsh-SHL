@@ -2,7 +2,7 @@ id: query_analyzer
 name: query_analyzer
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/query_analyzer.sh
+description: Explain active SQL queries and recommend indexes.
 category: mysql
 script: query_analyzer.sh
 timeout: 3600

@@ -2,7 +2,7 @@ id: rgs
 name: rgs
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/rgs.sh
+description: Root-level group security and permission check.
 category: utilities
 script: rgs.sh
 timeout: 3600

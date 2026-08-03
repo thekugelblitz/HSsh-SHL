@@ -2,7 +2,7 @@ id: backupcheck
 name: backupcheck
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/backupcheck.sh
+description: Verify integrity and completion of daily backup tasks.
 category: backups
 script: backupcheck.sh
 timeout: 3600

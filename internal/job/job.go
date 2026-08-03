@@ -98,6 +98,9 @@ type Job struct {
 	// Parameters passed to the plugin
 	Params map[string]string `json:"params,omitempty"`
 
+	// Display — formatted command line for UI display
+	Args string `json:"args,omitempty"`
+
 	// Progress tracking
 	Progress Progress `json:"progress"`
 
@@ -110,7 +113,8 @@ type Job struct {
 	FinishedAt  *time.Time `json:"finished_at,omitempty"`
 
 	// Logging
-	LogFile string `json:"log_file,omitempty"`
+	LogFile     string `json:"log_file,omitempty"`
+	ArtifactDir string `json:"artifact_dir,omitempty"`
 }
 
 // NewJob creates a new queued job for the given plugin.
@@ -204,6 +208,7 @@ type JobRecord struct {
 	Owner           string     `json:"owner"`
 	Priority        int        `json:"priority"`
 	Params          string     `json:"params,omitempty"`
+	Args            string     `json:"args,omitempty"`
 	ProgressPercent float64    `json:"progress_percent"`
 	ProgressMessage string     `json:"progress_message,omitempty"`
 	CreatedAt       time.Time  `json:"created_at"`
@@ -211,6 +216,7 @@ type JobRecord struct {
 	FinishedAt      *time.Time `json:"finished_at,omitempty"`
 	DurationMs      int64      `json:"duration_ms"`
 	LogFile         string     `json:"log_file,omitempty"`
+	ArtifactDir     string     `json:"artifact_dir,omitempty"`
 }
 
 // GetJobRecord returns a serializable record for history persistence.
@@ -235,6 +241,7 @@ func (j *Job) GetJobRecord() JobRecord {
 		Error:           j.Error,
 		Owner:           j.Owner,
 		Priority:        int(j.Priority),
+		Args:            j.Args,
 		ProgressPercent: j.Progress.Percent,
 		ProgressMessage: j.Progress.Message,
 		CreatedAt:       j.CreatedAt,
@@ -242,6 +249,7 @@ func (j *Job) GetJobRecord() JobRecord {
 		FinishedAt:      j.FinishedAt,
 		DurationMs:      durationMs,
 		LogFile:         j.LogFile,
+		ArtifactDir:     j.ArtifactDir,
 	}
 }
 

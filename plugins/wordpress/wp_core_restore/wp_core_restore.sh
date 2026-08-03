@@ -1,4 +1,17 @@
 #!/bin/bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 set -eo pipefail
 
 # WordPress Core Restoration Script with Verbose Output
@@ -12,7 +25,7 @@ CYAN="\033[0;36m"
 YELLOW="\033[1;33m"
 RESET="\033[0m"
 
-log_file="/dev/stdout"
+log_file=${HSSH_JOB_LOG:-/dev/stdout}
 
 # Check for bash usage
 if [ -z "$BASH_VERSION" ]; then
@@ -119,3 +132,18 @@ echo -e "Log saved to: ${CYAN}${log_file}${RESET}"
 
 rm -rf "$TMPDIR"
 
+
+
+# =============================================================================
+# HSSH INTEGRATION HOOK (AUTOMATED)
+# =============================================================================
+if [ -n "${HSSH_JOB_ID:-}" ]; then
+    # Register any script-specific log/report files
+    [ -f "${LOGFILE:-}" ] && [ "$LOGFILE" != "/dev/stdout" ] && hssh_register_log "$LOGFILE"
+    [ -f "${LOG_FILE:-}" ] && [ "$LOG_FILE" != "/dev/stdout" ] && hssh_register_log "$LOG_FILE"
+    [ -f "${log_file:-}" ] && [ "$log_file" != "/dev/stdout" ] && hssh_register_log "$log_file"
+    [ -f "${REPORT:-}" ] && hssh_register_log "$REPORT"
+    [ -f "${HTML_FILE:-}" ] && hssh_register_log "$HTML_FILE" "html_report"
+    # End progress report
+    hssh_complete 0
+fi

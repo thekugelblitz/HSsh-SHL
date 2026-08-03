@@ -2,7 +2,7 @@ id: abuse_detector
 name: abuse_detector
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/abuse_detector.sh
+description: Monitor and detect resource abuse (CPU, Memory, Mail, processes).
 category: security
 script: abuse_detector.sh
 timeout: 3600

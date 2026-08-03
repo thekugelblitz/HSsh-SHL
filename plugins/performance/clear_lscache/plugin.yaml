@@ -2,7 +2,7 @@ id: clear_lscache
 name: clear_lscache
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/clear_lscache.sh
+description: Purge LiteSpeed Web Cache directories for all or specific accounts.
 category: performance
 script: clear_lscache.sh
 timeout: 3600

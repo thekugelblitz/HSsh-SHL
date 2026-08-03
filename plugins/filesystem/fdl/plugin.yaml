@@ -2,7 +2,7 @@ id: fdl
 name: fdl
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/fdl.sh
+description: Find and list large files consuming disk space.
 category: filesystem
 script: fdl.sh
 timeout: 3600

@@ -2,7 +2,7 @@ id: mysql_monitor
 name: mysql_monitor
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/mysql_monitor.sh
+description: Real-time database statistics and query monitoring.
 category: mysql
 script: mysql_monitor.sh
 timeout: 3600

@@ -21,6 +21,7 @@ const (
 	MsgPauseJob     MessageType = "pause_job"
 	MsgResumeJob    MessageType = "resume_job"
 	MsgRestartJob   MessageType = "restart_job"
+	MsgDeleteJob    MessageType = "delete_job"
 	MsgListJobs     MessageType = "list_jobs"
 	MsgGetJob       MessageType = "get_job"
 	MsgGetJobLogs   MessageType = "get_job_logs"
@@ -152,14 +153,20 @@ func JobListFromJobs(jobs []*job.Job) []map[string]interface{} {
 	result := make([]map[string]interface{}, len(jobs))
 	for i, j := range jobs {
 		result[i] = map[string]interface{}{
-			"id":        j.ID,
-			"plugin_id": j.PluginID,
-			"state":     j.State,
-			"owner":     j.Owner,
-			"priority":  j.Priority,
-			"progress":  j.Progress,
-			"duration":  j.Duration().String(),
-			"created_at": j.CreatedAt,
+			"id":           j.ID,
+			"plugin_id":    j.PluginID,
+			"state":        j.State,
+			"exit_code":    j.ExitCode,
+			"error":        j.Error,
+			"owner":        j.Owner,
+			"priority":     j.Priority,
+			"progress":     j.Progress.Percent,
+			"progress_msg": j.Progress.Message,
+			"pid":          j.PID,
+			"args":         j.Args,
+			"duration":     j.Duration().String(),
+			"created_at":   j.CreatedAt,
+			"artifact_dir": j.ArtifactDir,
 		}
 	}
 	return result
@@ -188,13 +195,19 @@ func PluginListFromPlugins(plugins []*plugin.Plugin) []map[string]interface{} {
 	result := make([]map[string]interface{}, len(plugins))
 	for i, p := range plugins {
 		result[i] = map[string]interface{}{
-			"id":          p.ID,
-			"name":        p.Name,
-			"version":     p.Version,
-			"category":    p.Category,
-			"description": p.Description,
-			"total_runs":  p.TotalRuns,
-			"success_rate": p.SuccessRate(),
+			"id":               p.ID,
+			"name":             p.Name,
+			"version":          p.Version,
+			"category":         p.Category,
+			"description":      p.Description,
+			"help_text":        p.HelpText,
+			"total_runs":       p.TotalRuns,
+			"success_rate":     p.SuccessRate(),
+			"avg_duration_sec": p.AvgDurationSec,
+			"params":           p.Params,
+		}
+		if p.LastRun != nil {
+			result[i]["last_run"] = *p.LastRun
 		}
 	}
 	return result

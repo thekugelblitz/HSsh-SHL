@@ -2,7 +2,7 @@ id: lcs
 name: lcs
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/lcs.sh
+description: LiteSpeed Cache status checker.
 category: performance
 script: lcs.sh
 timeout: 3600

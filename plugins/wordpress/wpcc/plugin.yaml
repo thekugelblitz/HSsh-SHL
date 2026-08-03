@@ -2,7 +2,7 @@ id: wpcc
 name: wpcc
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/wpcc.sh
+description: WordPress Cache Cleaner tool.
 category: wordpress
 script: wpcc.sh
 timeout: 3600

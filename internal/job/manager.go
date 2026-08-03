@@ -6,7 +6,10 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -102,6 +105,20 @@ func (m *Manager) Submit(pluginID string, params map[string]string) (*Job, error
 
 	j := NewJob(pluginID, "root", params)
 
+	// Build display args string
+	j.Args = m.buildArgsString(p, params)
+
+	// Create per-job artifact directory
+	artifactDir := filepath.Join(m.cfg.Paths.JobLogsDir, j.ID)
+	if err := os.MkdirAll(artifactDir, 0750); err != nil {
+		m.logger.Warn("Could not create job artifact dir", "dir", artifactDir, "error", err)
+	} else {
+		j.ArtifactDir = artifactDir
+	}
+
+	// Set log file path
+	j.LogFile = filepath.Join(m.cfg.Paths.JobLogsDir, j.ID+".log")
+
 	m.mu.Lock()
 	m.jobs[j.ID] = j
 	m.mu.Unlock()
@@ -142,7 +159,13 @@ func (m *Manager) Pause(jobID string) error {
 	if !ok || cmd == nil || cmd.Process == nil {
 		return fmt.Errorf("job not running")
 	}
-	return exec.Command("kill", "-STOP", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
+	err := exec.Command("kill", "-STOP", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
+	if err == nil {
+		if j := m.Get(jobID); j != nil {
+			j.SetState(StatePaused)
+		}
+	}
+	return err
 }
 
 // Resume sends SIGCONT to a paused job
@@ -153,7 +176,49 @@ func (m *Manager) Resume(jobID string) error {
 	if !ok || cmd == nil || cmd.Process == nil {
 		return fmt.Errorf("job not running")
 	}
-	return exec.Command("kill", "-CONT", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
+	err := exec.Command("kill", "-CONT", fmt.Sprintf("%d", cmd.Process.Pid)).Run()
+	if err == nil {
+		if j := m.Get(jobID); j != nil {
+			j.SetState(StateRunning)
+		}
+	}
+	return err
+}
+
+// Restart stops the current job (if running) and submits a new one with
+// the same plugin and params. Returns the new job.
+func (m *Manager) Restart(jobID string) (*Job, error) {
+	j := m.Get(jobID)
+	if j == nil {
+		return nil, fmt.Errorf("job not found: %s", jobID)
+	}
+
+	// Stop if still active
+	if j.GetState().IsActive() {
+		_ = m.Stop(jobID)
+		// Brief pause for cleanup
+		time.Sleep(200 * time.Millisecond)
+	}
+
+	// Submit a new job with the same plugin and params
+	return m.Submit(j.PluginID, j.Params)
+}
+
+// Delete removes a job from the active map. Only terminal jobs can be deleted.
+func (m *Manager) Delete(jobID string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	j, ok := m.jobs[jobID]
+	if !ok {
+		return fmt.Errorf("job not found: %s", jobID)
+	}
+	if !j.GetState().IsTerminal() {
+		return fmt.Errorf("cannot delete active job %s (state: %s)", jobID[:8], j.GetState())
+	}
+
+	delete(m.jobs, jobID)
+	return nil
 }
 
 // Get returns a job by ID, or nil if not found.
@@ -177,6 +242,19 @@ func (m *Manager) ListActive() []*Job {
 	return active
 }
 
+// ListAll returns all jobs in the active map (including terminal ones
+// that haven't been cleaned up yet).
+func (m *Manager) ListAll() []*Job {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+
+	all := make([]*Job, 0, len(m.jobs))
+	for _, j := range m.jobs {
+		all = append(all, j)
+	}
+	return all
+}
+
 // RunningCount returns the number of currently running jobs.
 func (m *Manager) RunningCount() int {
 	m.mu.RLock()
@@ -194,6 +272,41 @@ func (m *Manager) RunningCount() int {
 // QueuedCount returns the number of queued jobs.
 func (m *Manager) QueuedCount() int {
 	return len(m.queue)
+}
+
+// buildArgsString creates a human-readable representation of the command args.
+func (m *Manager) buildArgsString(p *plugin.Plugin, params map[string]string) string {
+	var parts []string
+	parts = append(parts, p.ID)
+	for k, v := range params {
+		if v == "" {
+			continue
+		}
+		if k == "_raw_args" {
+			parts = append(parts, v)
+		} else {
+			parts = append(parts, fmt.Sprintf("--%s=%s", k, v))
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+// sdkPath returns the absolute path to the hssh_sdk.sh bash library.
+func (m *Manager) sdkPath() string {
+	// Try each plugin dir for the SDK
+	for _, dir := range m.cfg.Paths.PluginDirs {
+		path := filepath.Join(dir, "hssh_sdk.sh")
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+		// Also check parent of category dirs
+		parent := filepath.Dir(dir)
+		path = filepath.Join(parent, "hssh_sdk.sh")
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	return ""
 }
 
 // execute runs a single job, managing its lifecycle from start to completion.
@@ -255,6 +368,15 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 	cmd := exec.CommandContext(jobCtx, "bash", args...)
 	cmd.Dir = p.BasePath
 
+	// Set environment variables for the HSSH SDK
+	cmd.Env = append(os.Environ(),
+		"HSSH_JOB_ID="+j.ID,
+		"HSSH_JOB_LOG="+j.LogFile,
+		"HSSH_JOB_DIR="+j.ArtifactDir,
+		"HSSH_PLUGIN_ID="+j.PluginID,
+		"HSSH_SDK_DIR="+filepath.Dir(m.sdkPath()),
+	)
+
 	m.mu.Lock()
 	if m.cmds == nil {
 		m.cmds = make(map[string]*exec.Cmd)
@@ -296,11 +418,19 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 	j.PID = cmd.Process.Pid
 	jlog.Info("Process started", "pid", j.PID)
 
-	// Stream stdout
+	// Stream stdout — parse progress protocol lines
 	go func() {
 		scanner := bufio.NewScanner(stdout)
+		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 		for scanner.Scan() {
 			line := scanner.Text()
+
+			// Check for HSSH progress protocol line
+			if strings.HasPrefix(line, "##HSSH_PROGRESS:") {
+				m.parseProgressLine(j, line)
+				continue // Don't log protocol lines
+			}
+
 			jlog.Info(line)
 		}
 	}()
@@ -308,6 +438,7 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 	// Stream stderr
 	go func() {
 		scanner := bufio.NewScanner(stderr)
+		scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
 		for scanner.Scan() {
 			line := scanner.Text()
 			jlog.Warn(line)
@@ -353,6 +484,32 @@ func (m *Manager) execute(ctx context.Context, j *Job) {
 
 	// Clean up job logger
 	m.logger.CleanupJobLogger(j.ID)
+}
+
+// parseProgressLine extracts percent and message from a progress protocol line.
+// Format: ##HSSH_PROGRESS:<percent>:<message>
+func (m *Manager) parseProgressLine(j *Job, line string) {
+	// Strip the prefix
+	data := strings.TrimPrefix(line, "##HSSH_PROGRESS:")
+	parts := strings.SplitN(data, ":", 2)
+	if len(parts) < 1 {
+		return
+	}
+
+	percent, err := strconv.ParseFloat(strings.TrimSpace(parts[0]), 64)
+	if err != nil {
+		return
+	}
+
+	message := ""
+	if len(parts) > 1 {
+		message = strings.TrimSpace(parts[1])
+	}
+
+	j.SetProgress(Progress{
+		Percent: percent,
+		Message: message,
+	})
 }
 
 // cancelAll cancels all running jobs (used during shutdown).

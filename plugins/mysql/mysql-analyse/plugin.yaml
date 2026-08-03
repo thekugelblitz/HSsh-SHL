@@ -2,7 +2,7 @@ id: mysql-analyse
 name: mysql-analyse
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/mysql-analyse.sh
+description: Analyze and optimize database tables for size and performance.
 category: mysql
 script: mysql-analyse.sh
 timeout: 3600

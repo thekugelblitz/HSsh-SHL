@@ -2,7 +2,7 @@ id: loadwatch
 name: loadwatch
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/loadwatch.sh
+description: Monitor system load averages and trigger diagnostics on spikes.
 category: performance
 script: loadwatch.sh
 timeout: 3600

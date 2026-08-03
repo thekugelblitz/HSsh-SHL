@@ -2,7 +2,7 @@ id: replace-cpanel-dns-ip
 name: replace-cpanel-dns-ip
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/replace-cpanel-dns-ip.sh
+description: Bulk update DNS zone IP addresses across cPanel servers.
 category: dns
 script: replace-cpanel-dns-ip.sh
 timeout: 3600

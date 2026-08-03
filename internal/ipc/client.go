@@ -116,3 +116,18 @@ func (c *Client) GetPlugin(pluginID string) (*Response, error) {
 func (c *Client) GetStats() (*Response, error) {
 	return c.Send(&Request{Type: MsgGetStats})
 }
+
+// RestartJob restarts a job (stops if running, re-submits with same params).
+func (c *Client) RestartJob(jobID string) (*Response, error) {
+	return c.Send(&Request{Type: MsgRestartJob, ID: jobID})
+}
+
+// DeleteJob removes a terminal job from history/active map.
+func (c *Client) DeleteJob(jobID string) (*Response, error) {
+	return c.Send(&Request{Type: MsgDeleteJob, ID: jobID})
+}
+
+// GetHistory retrieves job history with optional filtering.
+func (c *Client) GetHistory(filter *FilterParams) (*Response, error) {
+	return c.Send(&Request{Type: MsgGetHistory, Filter: filter})
+}

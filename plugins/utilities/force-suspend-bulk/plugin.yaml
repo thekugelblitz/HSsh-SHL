@@ -2,7 +2,7 @@ id: force-suspend-bulk
 name: force-suspend-bulk
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/force-suspend-bulk.sh
+description: Bulk suspend cPanel accounts with custom reason.
 category: utilities
 script: force-suspend-bulk.sh
 timeout: 3600

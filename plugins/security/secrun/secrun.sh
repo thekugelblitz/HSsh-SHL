@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 set -eo pipefail
 # secrun.sh — cPanel/WHM per-account security audit + AV/malware scans
 # Version: 1.4 (2025-08-20)
@@ -59,7 +72,7 @@ SCRIPT_NAME="$(basename "$0")"
 START_TS="$(date +%Y%m%d_%H%M%S)"
 BASE_DIR="/secrun"
 LOG_DIR="$BASE_DIR/log"
-LOGFILE="/dev/stdout"
+LOGFILE=${HSSH_JOB_LOG:-/dev/stdout}
 INSIDE_SCREEN_FLAG="${INSIDE_SCREEN:-0}"
 
 ASSUME_YES=0
@@ -164,8 +177,8 @@ maybe_run_in_screen(){
 }
 
 prepare_logging(){
-  mkdir -p "$LOG_DIR"; LOGFILE="$LOG_DIR/${USERNAME}-${START_TS}.txt"
-  exec > >(tee -a "$LOGFILE") 2>&1
+  mkdir -p "$LOG_DIR"; LOGFILE="${HSSH_JOB_LOG:-$LOG_DIR/${USERNAME}-${START_TS}.txt}"
+  [[ -z "${HSSH_JOB_ID:-}" ]] && exec > >(tee -a "$LOGFILE") 2>&1
   section "secrun.sh — Session started"
   echo "User          : $USERNAME"
   echo "Started       : $(date -Is)"
@@ -448,7 +461,7 @@ main(){
   need_root
   parse_args "${ORIG_ARGS[@]}"
 
-  mkdir -p "$LOG_DIR"; LOGFILE="$LOG_DIR/${USERNAME}-${START_TS}.txt"
+  mkdir -p "$LOG_DIR"; LOGFILE="${HSSH_JOB_LOG:-$LOG_DIR/${USERNAME}-${START_TS}.txt}"
   maybe_run_in_screen
   prepare_logging
 
@@ -475,3 +488,18 @@ main(){
 
 main
 
+
+
+# =============================================================================
+# HSSH INTEGRATION HOOK (AUTOMATED)
+# =============================================================================
+if [ -n "${HSSH_JOB_ID:-}" ]; then
+    # Register any script-specific log/report files
+    [ -f "${LOGFILE:-}" ] && [ "$LOGFILE" != "/dev/stdout" ] && hssh_register_log "$LOGFILE"
+    [ -f "${LOG_FILE:-}" ] && [ "$LOG_FILE" != "/dev/stdout" ] && hssh_register_log "$LOG_FILE"
+    [ -f "${log_file:-}" ] && [ "$log_file" != "/dev/stdout" ] && hssh_register_log "$log_file"
+    [ -f "${REPORT:-}" ] && hssh_register_log "$REPORT"
+    [ -f "${HTML_FILE:-}" ] && hssh_register_log "$HTML_FILE" "html_report"
+    # End progress report
+    hssh_complete 0
+fi

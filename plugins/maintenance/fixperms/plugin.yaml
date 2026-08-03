@@ -2,7 +2,7 @@ id: fixperms
 name: fixperms
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/fixperms.sh
+description: Reset file and folder permissions to standard secure schemes on cPanel.
 category: maintenance
 script: fixperms.sh
 timeout: 3600

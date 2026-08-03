@@ -2,7 +2,7 @@ id: zerotemp
 name: zerotemp
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/zerotemp.sh
+description: Clear temporary file directories to reclaim disk space.
 category: maintenance
 script: zerotemp.sh
 timeout: 3600

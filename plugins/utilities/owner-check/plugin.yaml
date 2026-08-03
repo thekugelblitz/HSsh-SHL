@@ -2,7 +2,7 @@ id: owner-check
 name: owner-check
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/owner-check.sh
+description: Verify file ownership matching user accounts.
 category: utilities
 script: owner-check.sh
 timeout: 3600

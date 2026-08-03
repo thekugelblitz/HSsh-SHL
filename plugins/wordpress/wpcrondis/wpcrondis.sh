@@ -1,4 +1,17 @@
 #!/bin/bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 set -eo pipefail
 # =============================================================================
 # wpcrondis.sh - WordPress WP-Cron Manager for cPanel Servers
@@ -24,7 +37,7 @@ IFS=$'\n\t'
 # =============================================================================
 readonly SCRIPT_VERSION="1.0.1"
 readonly SCRIPT_NAME="$(basename "$0")"
-readonly LOG_FILE="/dev/stdout"
+readonly LOG_FILE=${HSSH_JOB_LOG:-/dev/stdout}
 readonly CPANEL_USERS_DIR="/var/cpanel/users"
 readonly HOME_BASE="/home"
 readonly SESSION_ID="$(date '+%Y%m%d%H%M%S')_$$"
@@ -472,3 +485,18 @@ main() {
 }
 
 main "$@"
+
+
+# =============================================================================
+# HSSH INTEGRATION HOOK (AUTOMATED)
+# =============================================================================
+if [ -n "${HSSH_JOB_ID:-}" ]; then
+    # Register any script-specific log/report files
+    [ -f "${LOGFILE:-}" ] && [ "$LOGFILE" != "/dev/stdout" ] && hssh_register_log "$LOGFILE"
+    [ -f "${LOG_FILE:-}" ] && [ "$LOG_FILE" != "/dev/stdout" ] && hssh_register_log "$LOG_FILE"
+    [ -f "${log_file:-}" ] && [ "$log_file" != "/dev/stdout" ] && hssh_register_log "$log_file"
+    [ -f "${REPORT:-}" ] && hssh_register_log "$REPORT"
+    [ -f "${HTML_FILE:-}" ] && hssh_register_log "$HTML_FILE" "html_report"
+    # End progress report
+    hssh_complete 0
+fi

@@ -2,7 +2,7 @@ id: slow_query_analyzer
 name: slow_query_analyzer
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/slow_query_analyzer.sh
+description: Analyze slow query log to identify unindexed queries and suggest fixes.
 category: mysql
 script: slow_query_analyzer.sh
 timeout: 3600

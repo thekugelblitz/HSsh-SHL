@@ -2,7 +2,7 @@ id: mysql_csf_whitelist
 name: mysql_csf_whitelist
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/mysql_csf_whitelist.sh
+description: Whitelist remote MySQL host IPs in CSF firewall automatically.
 category: mysql
 script: mysql_csf_whitelist.sh
 timeout: 3600

@@ -2,7 +2,7 @@ id: secrun
 name: secrun
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/secrun.sh
+description: Perform comprehensive cPanel security audit and malware scanning.
 category: security
 script: secrun.sh
 timeout: 3600

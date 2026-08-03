@@ -2,7 +2,7 @@ id: ams
 name: ams
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/ams.sh
+description: Automated Mail and Spam diagnostics.
 category: utilities
 script: ams.sh
 timeout: 3600

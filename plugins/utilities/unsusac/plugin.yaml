@@ -2,7 +2,7 @@ id: unsusac
 name: unsusac
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/unsusac.sh
+description: Unsuspend cPanel account and restore site access.
 category: utilities
 script: unsusac.sh
 timeout: 3600

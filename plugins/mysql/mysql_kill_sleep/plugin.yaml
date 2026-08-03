@@ -2,7 +2,7 @@ id: mysql_kill_sleep
 name: mysql_kill_sleep
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/mysql_kill_sleep.sh
+description: Identify and terminate sleeping MySQL connection threads.
 category: mysql
 script: mysql_kill_sleep.sh
 timeout: 3600

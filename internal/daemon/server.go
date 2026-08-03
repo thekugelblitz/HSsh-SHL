@@ -144,6 +144,29 @@ func (s *Server) dispatch(ctx context.Context, req *ipc.Request) *ipc.Response {
 		}
 		return ipc.NewOKResponse("job resumed")
 
+	case ipc.MsgRestartJob:
+		if req.ID == "" {
+			return ipc.NewErrorResponse("job ID is required")
+		}
+		newJob, err := s.daemon.manager.Restart(req.ID)
+		if err != nil {
+			return ipc.NewErrorResponse(err.Error())
+		}
+		return &ipc.Response{
+			Type:    ipc.MsgJobCreated,
+			Success: true,
+			Data:    map[string]string{"job_id": newJob.ID},
+		}
+
+	case ipc.MsgDeleteJob:
+		if req.ID == "" {
+			return ipc.NewErrorResponse("job ID is required")
+		}
+		if err := s.daemon.manager.Delete(req.ID); err != nil {
+			return ipc.NewErrorResponse(err.Error())
+		}
+		return ipc.NewOKResponse("job deleted")
+
 	case ipc.MsgListJobs:
 		jobs := s.daemon.manager.ListActive()
 		hist, _ := s.daemon.store.GetHistory(20, 0, "", "") // Add 20 recent jobs

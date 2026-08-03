@@ -2,7 +2,7 @@ id: CSFreinstaller
 name: CSFreinstaller
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/CSFreinstaller.sh
+description: Reinstall or reset the ConfigServer Security & Firewall (CSF).
 category: security
 script: CSFreinstaller.sh
 timeout: 3600

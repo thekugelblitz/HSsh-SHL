@@ -1,4 +1,17 @@
 #!/bin/bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 set -eo pipefail
 
 RAND_ID=$((RANDOM % 90 + 10))
@@ -9,9 +22,22 @@ SESSION_FILE="$WORKDIR/session_$SCREEN_NAME.sh"
 
 cat > "$SESSION_FILE" <<'EOF'
 #!/bin/bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 LOGDIR="/root/ams_logs"
 mkdir -p "$LOGDIR"
-LOGFILE="/dev/stdout"
+LOGFILE=${HSSH_JOB_LOG:-/dev/stdout}
 
 log() {
     echo -e "[`date '+%F %T'`] $*" | tee -a "$LOGFILE"
@@ -177,3 +203,18 @@ screen -dmS "$SCREEN_NAME" bash "$SESSION_FILE"
 echo "✅ AMS launched in screen: $SCREEN_NAME"
 echo "➡️ Attach using: screen -r $SCREEN_NAME"
 
+
+
+# =============================================================================
+# HSSH INTEGRATION HOOK (AUTOMATED)
+# =============================================================================
+if [ -n "${HSSH_JOB_ID:-}" ]; then
+    # Register any script-specific log/report files
+    [ -f "${LOGFILE:-}" ] && [ "$LOGFILE" != "/dev/stdout" ] && hssh_register_log "$LOGFILE"
+    [ -f "${LOG_FILE:-}" ] && [ "$LOG_FILE" != "/dev/stdout" ] && hssh_register_log "$LOG_FILE"
+    [ -f "${log_file:-}" ] && [ "$log_file" != "/dev/stdout" ] && hssh_register_log "$log_file"
+    [ -f "${REPORT:-}" ] && hssh_register_log "$REPORT"
+    [ -f "${HTML_FILE:-}" ] && hssh_register_log "$HTML_FILE" "html_report"
+    # End progress report
+    hssh_complete 0
+fi

@@ -2,7 +2,7 @@ id: wpcrondis
 name: wpcrondis
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/wpcrondis.sh
+description: Enable, disable, or check WP-Cron status for cPanel accounts.
 category: wordpress
 script: wpcrondis.sh
 timeout: 3600

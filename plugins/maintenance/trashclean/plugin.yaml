@@ -2,7 +2,7 @@ id: trashclean
 name: trashclean
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/trashclean.sh
+description: Clean cPanel user trash directories (mail and file manager).
 category: maintenance
 script: trashclean.sh
 timeout: 3600

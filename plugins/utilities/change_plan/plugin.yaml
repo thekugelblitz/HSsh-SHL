@@ -2,7 +2,7 @@ id: change_plan
 name: change_plan
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/change_plan.sh
+description: Modify cPanel account package packages.
 category: utilities
 script: change_plan.sh
 timeout: 3600

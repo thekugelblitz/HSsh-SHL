@@ -2,7 +2,7 @@ id: auto_cleanup_install
 name: auto_cleanup_install
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/auto_cleanup_install.sh
+description: Cleanup installer temp files and caches.
 category: maintenance
 script: auto_cleanup_install.sh
 timeout: 3600

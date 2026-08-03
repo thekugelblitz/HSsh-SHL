@@ -2,7 +2,7 @@ id: detect_compromise
 name: detect_compromise
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/detect_compromise.sh
+description: Scan server cron jobs and home directories for indicators of compromise (IOC).
 category: security
 script: detect_compromise.sh
 timeout: 3600

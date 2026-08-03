@@ -2,7 +2,7 @@ id: hd
 name: hd
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/hd.sh
+description: Disk space usage and filesystem health check.
 category: filesystem
 script: hd.sh
 timeout: 3600

@@ -2,7 +2,7 @@ id: cp-su-unsus-toggle
 name: cp-su-unsus-toggle
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/cp-su-unsus-toggle.sh
+description: Toggle suspend/unsuspend status for cPanel users.
 category: utilities
 script: cp-su-unsus-toggle.sh
 timeout: 3600

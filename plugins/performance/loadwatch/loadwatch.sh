@@ -1,4 +1,17 @@
 #!/bin/bash
+# Source HSSH SDK if running inside HSSH
+if [ -z "${_HSSH_SDK_LOADED:-}" ]; then
+    HSSH_SDK_DIR="${HSSH_SDK_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
+    if [ -f "${HSSH_SDK_DIR}/../../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/../hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/../hssh_sdk.sh"
+    elif [ -f "${HSSH_SDK_DIR}/hssh_sdk.sh" ]; then
+        source "${HSSH_SDK_DIR}/hssh_sdk.sh"
+    elif [ -f "/usr/lib/hssh/plugins/hssh_sdk.sh" ]; then
+        source "/usr/lib/hssh/plugins/hssh_sdk.sh"
+    fi
+fi
 set -eo pipefail
 #
 # Auto restarts MySQL + LiteSpeed if load average > threshold.
@@ -8,7 +21,7 @@ set -eo pipefail
 ### ===== CONFIGURATION =====
 THRESHOLD=90              # Load average threshold
 COOLDOWN=180              # Cooldown in seconds (default: 3 minutes)
-LOG_FILE="/dev/stdout"
+LOG_FILE=${HSSH_JOB_LOG:-/dev/stdout}
 MAX_LOG_SIZE=$((10 * 1024 * 1024))   # 10 MB
 STATE_FILE="/root/loadwatch.last"    # store last run info safely in /root
 
@@ -118,3 +131,18 @@ case "$1" in
     *) echo "Usage: $0 [-sql | -ls]" ;;
 esac
 
+
+
+# =============================================================================
+# HSSH INTEGRATION HOOK (AUTOMATED)
+# =============================================================================
+if [ -n "${HSSH_JOB_ID:-}" ]; then
+    # Register any script-specific log/report files
+    [ -f "${LOGFILE:-}" ] && [ "$LOGFILE" != "/dev/stdout" ] && hssh_register_log "$LOGFILE"
+    [ -f "${LOG_FILE:-}" ] && [ "$LOG_FILE" != "/dev/stdout" ] && hssh_register_log "$LOG_FILE"
+    [ -f "${log_file:-}" ] && [ "$log_file" != "/dev/stdout" ] && hssh_register_log "$log_file"
+    [ -f "${REPORT:-}" ] && hssh_register_log "$REPORT"
+    [ -f "${HTML_FILE:-}" ] && hssh_register_log "$HTML_FILE" "html_report"
+    # End progress report
+    hssh_complete 0
+fi

@@ -2,7 +2,7 @@ id: cdbb
 name: cdbb
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/cdbb.sh
+description: Compact and optimize MySQL databases.
 category: mysql
 script: cdbb.sh
 timeout: 3600

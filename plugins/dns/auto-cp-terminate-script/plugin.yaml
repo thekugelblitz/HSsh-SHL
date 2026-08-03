@@ -2,7 +2,7 @@ id: auto-cp-terminate-script
 name: auto-cp-terminate-script
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/auto-cp-terminate-script.sh
+description: Automated termination script for cPanel DNS zones.
 category: dns
 script: auto-cp-terminate-script.sh
 timeout: 3600

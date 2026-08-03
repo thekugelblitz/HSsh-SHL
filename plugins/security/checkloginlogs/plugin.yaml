@@ -2,7 +2,7 @@ id: checkloginlogs
 name: checkloginlogs
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/checkloginlogs.sh
+description: Scan system logs for suspicious or failed login activity.
 category: security
 script: checkloginlogs.sh
 timeout: 3600

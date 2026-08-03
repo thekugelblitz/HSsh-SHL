@@ -2,7 +2,7 @@ id: check-root-reachability
 name: check-root-reachability
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/check-root-reachability.sh
+description: Test latency and reachability of root DNS servers.
 category: utilities
 script: check-root-reachability.sh
 timeout: 3600

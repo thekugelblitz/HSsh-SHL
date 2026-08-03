@@ -2,7 +2,7 @@ id: remove_user_db
 name: remove_user_db
 version: 1.0.0
 author: HostingSpell
-description: Migrated from shlibrary/remove_user_db.sh
+description: Safely remove unused databases and associated users.
 category: mysql
 script: remove_user_db.sh
 timeout: 3600
